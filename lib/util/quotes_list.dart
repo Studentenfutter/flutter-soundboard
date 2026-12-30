@@ -4,36 +4,6 @@ import 'quote_source.dart';
 // Soundfile, Buttontext, Referenz, Imagename
 
 // Die Lautarten sind so benannt, wie das Tierstimmenarchiv die Aufnahmen beschreibt (Quellen: siehe README)
-const Quote WEISSHANDGIBBON = Quote.withVariants(
-  'Weisshandgibbon',
-  SRC_QUIZ,
-  'Weisshandgibbon Affe',
-  'Weisshandgibbon',
-  [
-    Quote.variant(
-      '17_Weisshandgibbon',
-      'Gesang der Weibchen',
-      SRC_QUIZ,
-      'Weisshandgibbon',
-      'Eine Mutter und ihre erwachsene Tochter singen gleichzeitig.',
-    ),
-    Quote.variant(
-      'Weisshandgibbon_Strophen',
-      'Strophen des Männchens',
-      SRC_QUIZ,
-      'Weisshandgibbon',
-      'Rufe und Gesangsstrophen eines einzelnen Männchens.',
-    ),
-    Quote.variant(
-      'Weisshandgibbon_Duett',
-      'Duett',
-      SRC_QUIZ,
-      'Weisshandgibbon',
-      'Paarrufe: Männchen und Weibchen singen gemeinsam.',
-    ),
-  ],
-);
-
 const Quote GORILLA = Quote.withVariants('Gorilla', SRC_QUIZ, 'Gorilla Affe', 'Gorilla', [
   Quote.variant(
     '8_Gorilla',
@@ -191,7 +161,6 @@ const Quote ORANG_UTAN = Quote.withVariants('Orang-Utan', SRC_QUIZ, 'Orang Utan 
 ]);
 
 const List<Quote> ALL_QUOTES = [
-  WEISSHANDGIBBON,
   GORILLA,
   Quote('2_Bruellaffe', 'Brüllaffe', SRC_QUIZ, 'affe', 'Bruellaffe'),
   BONOBO,
@@ -222,7 +191,6 @@ const List<Quote> ALL_QUOTES = [
 ];
 
 const List<Quote> AFFEN = [
-  WEISSHANDGIBBON,
   GORILLA,
   Quote('2_Bruellaffe', 'Brüllaffe', SRC_QUIZ, 'affe', 'Bruellaffe'),
   BONOBO,
@@ -267,5 +235,4 @@ const List<Quote> QUIZ = [
   SCHWARZWEISSER_VARI,
   Quote('15_Tiger_Sibirischer', 'Sibirischer Tiger', SRC_QUIZ, 'Tiger', 'Tiger_Sibirischer'),
   Quote('16_Uhu', 'Uhu', SRC_QUIZ, 'Uhu', 'Uhu'),
-  WEISSHANDGIBBON,
 ];

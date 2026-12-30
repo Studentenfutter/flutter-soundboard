@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:pocket_scat/util/distances.dart';
 import 'package:pocket_scat/util/globals.dart';
 import 'package:pocket_scat/util/quote.dart';
 
+import 'location_hint.dart';
 import 'quote_button.dart';
 import 'random_quote_dialog.dart';
 
@@ -9,6 +13,8 @@ const _INFO_TEXT = '''
 Die App enthält alle Tierstimmen, die in unterschiedlichen Programmen eingesetzt werden. In der unteren Leiste kann das Programm ausgewählt werden.
 
 Ein kurzes tippen auf den Button spielt die jeweilige Tierstimme ab. In der oberen Leiste kann nach Tieren gesucht werden, indem du auf die Lupe drückst.
+
+Unter „Alles“ stehen die Tiere in deiner Nähe oben. Die Entfernung gilt bis zum Rand des Geheges in Luftlinie. Dein Standort bleibt auf deinem Gerät.
 
 Bei Tieren mit Listen-Symbol kannst du zwischen mehreren Lautarten wählen.
 
@@ -19,13 +25,17 @@ Für Fragen, Fehler, Vorschläge oder falls du die App auf deinem eigenen Androi
 Bildquelle: pixabay.com (Public Domain)
 Soundquellen: Tierstimmenarchiv - Museum für Naturkunde Berlin (CC BY-NC-SA und CC BY-SA)
 Lautarten der Orang-Utans nach: orangutan.de
+Lage der Gehege: © OpenStreetMap-Mitwirkende (ODbL, openstreetmap.org/copyright)
 
-Letztes Update: 30.12.2026 | Version: 3.3.0 | Entwickler: Florian Feix''';
+Letztes Update: 30.12.2026 | Version: 3.4.0 | Entwickler: Florian Feix''';
 
 class SearchableQuotes extends StatefulWidget {
   final List<Quote> allQuotes;
 
-  const SearchableQuotes(this.allQuotes, {super.key});
+  /// Follow the location of the user, show the distances and sort by them.
+  final bool closestFirst;
+
+  const SearchableQuotes(this.allQuotes, {super.key, this.closestFirst = false});
 
   @override
   State<SearchableQuotes> createState() => _SearchableQuotesState();
@@ -37,10 +47,30 @@ class _SearchableQuotesState extends State<SearchableQuotes> {
 
   bool _searching = false;
 
+  AppLifecycleListener? _lifecycle;
+
   List<Quote> get _filteredQuotes => widget.allQuotes.where((q) => q.containsSearchTerm(_filter.text)).toList();
 
   @override
+  void initState() {
+    super.initState();
+    if (!widget.closestFirst) return;
+
+    // Don't use the battery for the location while it isn't shown
+    _lifecycle = AppLifecycleListener(onResume: locationTracker.start, onHide: locationTracker.stop);
+    locationTracker.addListener(_locationChanged);
+    unawaited(locationTracker.start());
+  }
+
+  void _locationChanged() => setState(() {});
+
+  @override
   void dispose() {
+    if (widget.closestFirst) {
+      _lifecycle?.dispose();
+      locationTracker.removeListener(_locationChanged);
+      unawaited(locationTracker.stop());
+    }
     _filter.dispose();
     _searchFocus.dispose();
     super.dispose();
@@ -48,7 +78,8 @@ class _SearchableQuotesState extends State<SearchableQuotes> {
 
   @override
   Widget build(BuildContext context) {
-    final quotes = _filteredQuotes;
+    final distances = widget.closestFirst ? distancesTo(_filteredQuotes, locationTracker.position?.point) : null;
+    final quotes = distances?.keys.toList() ?? _filteredQuotes;
 
     return Scaffold(
       appBar: AppBar(
@@ -66,12 +97,21 @@ class _SearchableQuotesState extends State<SearchableQuotes> {
           IconButton(tooltip: 'Info', onPressed: _infoPressed, icon: const Icon(Icons.info_outline)),
         ],
       ),
-      body: GridView.count(
-        crossAxisCount: _computeColumnCount(context),
-        childAspectRatio: 1,
-        padding: EdgeInsets.zero,
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        children: quotes.map(QuoteButton.new).toList(),
+      body: Column(
+        children: [
+          if (widget.closestFirst) const LocationHint(),
+          Expanded(
+            child: GridView.count(
+              crossAxisCount: _computeColumnCount(context),
+              childAspectRatio: 1,
+              padding: EdgeInsets.zero,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              children: [
+                for (final quote in quotes) QuoteButton(quote, key: ValueKey(quote), distance: distances?[quote]),
+              ],
+            ),
+          ),
+        ],
       ),
       floatingActionButton: const FloatingActionButton(
         tooltip: 'Sound anhalten',

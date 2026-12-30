@@ -90,7 +90,7 @@ class MyTabs extends StatelessWidget {
       ),
       body: TabBarView(
         children: [
-          SearchableQuotes(allQuotes),
+          SearchableQuotes(allQuotes, closestFirst: true),
           SearchableQuotes(affen),
           SearchableQuotes(clemenshof),
           SearchableQuotes(katzen),

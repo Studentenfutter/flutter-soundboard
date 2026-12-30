@@ -3,11 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mockito/mockito.dart';
 import 'package:pocket_scat/util/globals.dart';
+import 'package:pocket_scat/util/location_source.dart';
+import 'package:pocket_scat/util/location_tracker.dart';
 import 'package:pocket_scat/util/quotes_list.dart';
 import 'package:pocket_scat/widget/app.dart';
 import 'package:pocket_scat/widget/quote_button.dart';
 import 'package:pocket_scat/widget/random_quote_dialog.dart';
 
+import '../util/fake_location_source.dart';
 import '../util/quote_test.mocks.dart';
 
 final quoteA = ALL_QUOTES[0];
@@ -21,6 +24,7 @@ void main() {
   setUp(() {
     player = MockAudioPlayer();
     audioPlayer = player;
+    locationTracker = LocationTracker(FakeLocationSource(LocationAccess.denied));
   });
 
   Finder button(String name) => find.widgetWithText(QuoteButton, name);
