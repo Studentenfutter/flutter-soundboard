@@ -35,6 +35,10 @@ To change the app icon, edit the `flutter_launcher_icons` section in `pubspec.ya
 
 Use `Quote.withVariants` to give an animal a menu with several sounds instead of a single one, see `GORILLA` in `lib/util/quotes_list.dart`.
 
+## Web version
+
+The workflow `.github/workflows/pages.yml` publishes the web version of `master` at https://studentenfutter.github.io/flutter-soundboard/. This requires "GitHub Actions" as source in Settings > Pages of the repository.
+
 ## Distances
 
 The first tab shows the closest animals first. `lib/util/enclosures.dart` contains the outlines of the enclosures from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) and maps the animals to them. Every new animal needs an entry there.

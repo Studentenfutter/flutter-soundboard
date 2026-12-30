@@ -140,7 +140,7 @@ void main() {
     await tester.pumpWidget(app);
     await tester.pump();
 
-    expect(find.text('Dein Browser gibt den Standort hier nicht frei.'), findsOneWidget);
+    expect(find.text('Auf dieser Seite ist der Standort nicht freigegeben.'), findsOneWidget);
     expect(find.byType(TextButton), findsNothing);
   });
 }
