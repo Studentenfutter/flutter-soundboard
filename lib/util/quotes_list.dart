@@ -29,6 +29,14 @@ const Quote ORANG_UTAN = Quote.withVariants('Orang-Utan', SRC_QUIZ, 'Orang Utan 
     'Leises, tiefes Knattern wie von einem startenden Motor, nur aus der Nähe zu hören. Männchen beginnen damit oft '
         'ihren Long Call.',
   ),
+  // Laut Archiv nur "Lippengeräusche": nicht als Kussgeräusch aus dem Artikel gesichert
+  Quote.variant(
+    'Orang_Utan_Lippengeraeusche',
+    'Lippengeräusche',
+    SRC_QUIZ,
+    'Orang_Utan',
+    'Mit den Lippen erzeugte Laute, hier vom Weibchen Bini.',
+  ),
 ]);
 
 const List<Quote> ALL_QUOTES = [

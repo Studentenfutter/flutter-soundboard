@@ -43,6 +43,7 @@ All sounds are from the [Tierstimmenarchiv](https://suche.tierstimmenarchiv.de/)
 | --- | --- | --- | --- | --- |
 | `Orang_Utan_Long_Call.mp3` | TSA:Pongo_pygmaeus_S_1274_2_1 | Michael Schröpel | "Adultes Männchen (18 Jahre) [...] Brüllstöße [...] Grollen" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
 | `Orang_Utan_Grollen.mp3` | TSA:Pongo_pygmaeus_S_1274_1_1 | Michael Schröpel | "Adultes Männchen (18 Jahre) [...] im Grollen" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
+| `Orang_Utan_Lippengeraeusche.mp3` | TSA:Pongo_pygmaeus_V_1978_4_1 | Günter Tembrock | "Weibchen: Lippengeräusche von 'Bini'" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
 | `Orang_Utan_Schreien.mp3` | TSA:Pongo_pygmaeus_S_1150_14_1 | Dagmar Altmann | "1-jähriger Orang - Schreien und Wimmern" | [CC BY-NC-SA 3.0 DE](https://creativecommons.org/licenses/by-nc-sa/3.0/de/) |
 | `Erdmaennchen.mp3` | TSA:Suricata_suricatta_V_2089_10_1 | Günter Tembrock | "Männchen: Kurzlaute [...]" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
 
