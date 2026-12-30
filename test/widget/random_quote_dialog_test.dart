@@ -35,7 +35,7 @@ void main() {
   /// The quote whose sound was played since the last call. Fails unless it was exactly one.
   Quote playedQuote() {
     final source = verify(player.play(captureAny)).captured.single as AssetSource;
-    return ALL_QUOTES.singleWhere((q) => '${q.filename}.mp3' == source.path);
+    return ALL_QUOTES.expand((q) => q.playable).singleWhere((q) => '${q.filename}.mp3' == source.path);
   }
 
   Finder image(Quote quote) => find.byWidgetPredicate((w) => w is Image && w.image == quote.getImage());
@@ -93,15 +93,32 @@ void main() {
   });
 
   testWidgets('should cope with only one animal', (tester) async {
-    await open(tester, [ALL_QUOTES.first]);
-    expect(playedQuote(), ALL_QUOTES.first);
+    final quote = ALL_QUOTES.firstWhere((q) => q.variants.isEmpty);
+    await open(tester, [quote]);
+    expect(playedQuote(), quote);
 
     await tester.tap(find.text('Auflösen'));
     await tester.pump();
     await tester.tap(find.text('Nächstes Tier'));
     await tester.pump();
 
-    expect(playedQuote(), ALL_QUOTES.first);
+    expect(playedQuote(), quote);
+  });
+
+  testWidgets('should play, replay and reveal the same variant', (tester) async {
+    await open(tester, [ORANG_UTAN]);
+    final variant = playedQuote();
+    expect(ORANG_UTAN.variants, contains(variant));
+
+    await tester.tap(find.text('Nochmal anhören'));
+    await tester.pump();
+    expect(playedQuote(), variant);
+    expect(find.text(variant.name), findsNothing);
+
+    await tester.tap(find.text('Auflösen'));
+    await tester.pump();
+    expect(find.text('Orang-Utan'), findsOneWidget);
+    expect(find.text(variant.name), findsOneWidget);
   });
 
   testWidgets('should stop the sound when closed', (tester) async {

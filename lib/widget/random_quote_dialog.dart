@@ -20,13 +20,17 @@ class _RandomQuoteDialogState extends State<RandomQuoteDialog> {
 
   late final Random _random = widget.random ?? Random();
   late Quote _quote;
+
+  /// The sound that is played: the quote itself, or one of its variants
+  late Quote _sound;
   bool _revealed = false;
 
   @override
   void initState() {
     super.initState();
     _quote = _pick(widget.quotes);
-    unawaited(_quote.play());
+    _sound = _pick(_quote.playable);
+    unawaited(_sound.play());
   }
 
   @override
@@ -42,9 +46,10 @@ class _RandomQuoteDialogState extends State<RandomQuoteDialog> {
     final others = widget.quotes.where((q) => q != _quote).toList();
     setState(() {
       _quote = _pick(others.isEmpty ? widget.quotes : others);
+      _sound = _pick(_quote.playable);
       _revealed = false;
     });
-    unawaited(_quote.play());
+    unawaited(_sound.play());
   }
 
   @override
@@ -60,6 +65,7 @@ class _RandomQuoteDialogState extends State<RandomQuoteDialog> {
         ),
         const SizedBox(height: 16),
         Text(_revealed ? _quote.name : '???', textAlign: TextAlign.center, style: const TextStyle(fontSize: 20)),
+        if (_revealed && _sound != _quote) Text(_sound.name, textAlign: TextAlign.center),
         const SizedBox(height: 16),
         _revealed
             ? FilledButton.icon(onPressed: _next, icon: const Icon(Icons.shuffle), label: const Text('Nächstes Tier'))
@@ -71,7 +77,7 @@ class _RandomQuoteDialogState extends State<RandomQuoteDialog> {
       ],
     ),
     actions: [
-      TextButton(onPressed: _quote.play, child: const Text('Nochmal anhören')),
+      TextButton(onPressed: _sound.play, child: const Text('Nochmal anhören')),
       TextButton(onPressed: () => Navigator.pop(context), child: const Text('Schließen')),
     ],
   );

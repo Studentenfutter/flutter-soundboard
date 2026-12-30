@@ -2,6 +2,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocket_scat/util/quote.dart';
 
+import 'variants_sheet.dart';
+
 class QuoteButton extends StatelessWidget {
   final Quote _quote;
 
@@ -10,7 +12,7 @@ class QuoteButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GestureDetector(
     onLongPress: () {
-      _quote.shareAudio(context);
+      _quote.variants.isEmpty ? _quote.shareAudio(context) : showVariants(context, _quote);
     },
     child: CupertinoButton(
       child: Stack(
@@ -23,10 +25,11 @@ class QuoteButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
           ),
+          if (_quote.variants.isNotEmpty) _buildVariantsBadge(),
           _buildTextOverlay(context),
         ],
       ),
-      onPressed: _quote.play,
+      onPressed: () => _quote.variants.isEmpty ? _quote.play() : showVariants(context, _quote),
     ),
   );
 
@@ -47,6 +50,16 @@ class QuoteButton extends StatelessWidget {
           style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
+    ),
+  );
+
+  Widget _buildVariantsBadge() => Positioned(
+    top: 8,
+    right: 8,
+    child: Container(
+      padding: const EdgeInsets.all(6),
+      decoration: const BoxDecoration(color: Color.fromRGBO(0, 0, 0, 0.75), shape: BoxShape.circle),
+      child: const Icon(Icons.queue_music, color: Colors.white, size: 20, semanticLabel: 'Mehrere Lautarten'),
     ),
   );
 }

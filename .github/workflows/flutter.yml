@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - '*'
+  pull_request:
 
 jobs:
   lint-and-test:
@@ -16,6 +17,7 @@ jobs:
 
   integration-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
@@ -28,7 +30,10 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 29
-          script: flutter test integration_test
+          # Flutter does not support the action's default, x86
+          arch: x86_64
+          # Without the timeout, this waits forever if the app doesn't start. The device log then shows why.
+          script: timeout 10m flutter test integration_test -d emulator-5554 || (adb logcat -d '*:I' | tail -n 1500; exit 1)
 
   build:
     runs-on: ubuntu-latest

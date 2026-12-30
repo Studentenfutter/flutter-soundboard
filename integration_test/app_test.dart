@@ -7,8 +7,9 @@ import 'package:pocket_scat/util/quotes_list.dart';
 import 'package:pocket_scat/widget/app.dart';
 import 'package:pocket_scat/widget/quote_button.dart';
 
-final quoteOne = ALL_QUOTES[0];
-final quoteTwo = ALL_QUOTES[1];
+// Quotes that are played and shared directly, without a menu
+final quoteOne = ALL_QUOTES.where((q) => q.variants.isEmpty).first;
+final quoteTwo = ALL_QUOTES.where((q) => q.variants.isEmpty).elementAt(1);
 final testQuotes = [quoteOne, quoteTwo];
 
 App _app(List<Quote> quotes) => App(allQuotes: quotes, affen: quotes, clemenshof: quotes, katzen: quotes, quiz: quotes);
@@ -47,7 +48,7 @@ void main() {
     await tester.pumpWidget(app);
     expect(app.getAudioPlayerState(), PlayerState.stopped);
 
-    await tester.tap(find.text(ALL_QUOTES[0].name));
+    await tester.tap(find.text(quoteOne.name));
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(app.getAudioPlayerState(), PlayerState.playing);
@@ -64,9 +65,9 @@ void main() {
 
     expect(app.getQuoteCurrentlyBeingShared(), null);
 
-    await tester.longPress(find.text(ALL_QUOTES[0].name));
+    await tester.longPress(find.text(quoteOne.name));
     await tester.pumpAndSettle(const Duration(milliseconds: 1000));
 
-    expect(app.getQuoteCurrentlyBeingShared(), ALL_QUOTES[0]);
+    expect(app.getQuoteCurrentlyBeingShared(), quoteOne);
   });
 }

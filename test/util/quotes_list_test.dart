@@ -12,7 +12,7 @@ void main() {
   LISTS.forEach((name, quotes) {
     group(name, () {
       test('audio file and image should exist for all quotes', () {
-        for (final quote in quotes) {
+        for (final quote in quotes.expand((q) => q.playable)) {
           for (final path in ['assets/${quote.filename}.mp3', quote.getImage().assetName]) {
             expect(_exists(path), isTrue, reason: '$path does not exist');
           }
@@ -20,14 +20,17 @@ void main() {
       });
 
       test('should not contain the same sound twice', () {
-        expect(quotes.map((q) => q.filename).toSet().length, quotes.length);
+        expect(
+          quotes.expand((q) => q.playable).map((q) => q.filename).toSet().length,
+          quotes.expand((q) => q.playable).length,
+        );
       });
     });
   });
 
   test('all assets should be used by at least one quote', () {
     final used = {
-      for (final quote in LISTS.values.expand((q) => q)) ...[
+      for (final quote in LISTS.values.expand((q) => q).expand((q) => q.playable)) ...[
         'assets/${quote.filename}.mp3',
         quote.getImage().assetName,
       ],
