@@ -63,6 +63,22 @@ All sounds are from the [Tierstimmenarchiv](https://suche.tierstimmenarchiv.de/)
 | `Schwarzweisser_Vari_Gruppenrufe.mp3` | TSA:Varecia_variegata_V_1895_16_2 | Günter Tembrock | "Gruppenrufe (6 Tiere)" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
 | `Erdmaennchen.mp3` | TSA:Suricata_suricatta_V_2089_10_1 | Günter Tembrock | "Männchen: Kurzlaute [...]" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
 
+## Signing
+
+Android only installs an update if it is signed with the same key as the installed app. The releases since v3.1.0 are signed with the key whose certificate has this SHA-256 fingerprint:
+
+```
+84:D6:1F:23:71:67:C0:42:BC:FF:9B:17:72:A8:A3:11:DB:6C:D3:EC:AD:14:09:8E:F2:23:7E:3C:4C:D1:9A:C8
+```
+
+The key is not in this repository and must never be committed. To build a release, copy `soundboard-release.jks` and `key.properties` from the backup to `android/`, where git ignores them. Then run `flutter build apk --release`, and compare the fingerprint of the result:
+
+```bash
+"$ANDROID_HOME"/build-tools/<version>/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk
+```
+
+Without these files the APK is signed with the local debug key and can't update an installed release.
+
 ## Audio normalisation
 
 The app is a lot more user-friendly if you normalise the various audio clips, so they play at a similar volume. To do this, install the [normalize-audio](http://manpages.ubuntu.com/manpages/bionic/man1/normalize-audio.1.html) package, then run:

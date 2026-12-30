@@ -7,3 +7,5 @@
      longer exist.
   3. Give the user the link.
 - Only add sounds whose animal and call type are identified by their source, and list them in the README.
+- Release APKs must be signed with the release key, see "Signing" in the README. If `android/key.properties` is missing, ask
+  the user for the two files before building APKs for a release. Never commit or print their contents.
