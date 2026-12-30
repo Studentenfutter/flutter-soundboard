@@ -46,6 +46,11 @@ class LocationHint extends StatelessWidget {
         'Erlauben',
         () => locationTracker.start(ask: true),
       ),
+      LocationAccess.deniedForever || LocationAccess.switchedOff when !locationTracker.source.hasSettings => (
+        'Dein Browser gibt den Standort hier nicht frei.',
+        null,
+        null,
+      ),
       LocationAccess.deniedForever => (
         'Mit deinem Standort stehen die Tiere in deiner Nähe oben.',
         'Einstellungen',

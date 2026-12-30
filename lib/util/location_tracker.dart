@@ -41,7 +41,7 @@ class LocationTracker extends ChangeNotifier {
 
     _access = access;
     if (access == LocationAccess.granted) {
-      _subscription = source.positions().listen(_positionChanged, onError: (_) => _positionLost());
+      _subscription = source.positions().listen(_positionChanged, onError: _failed);
     } else {
       _run = null;
     }
@@ -60,11 +60,13 @@ class LocationTracker extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Happens if the user switches off the location while the app is running
-  void _positionLost() {
+  void _failed(Object error) {
+    // Anything else is temporary, for example no reception. The stream continues afterwards.
+    if (error is! LocationLost) return;
+
     unawaited(stop());
     _position = null;
-    _access = LocationAccess.switchedOff;
+    _access = error.access;
     notifyListeners();
   }
 }

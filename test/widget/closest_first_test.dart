@@ -104,7 +104,7 @@ void main() {
     await start(tester, LocationAccess.granted);
     source.moveTo(50.96149, 6.97828);
     await tester.pump();
-    source.controller.addError(Exception('switched off'));
+    source.controller.addError(const LocationLost(LocationAccess.switchedOff));
     await tester.pumpAndSettle();
 
     expect(textsOfFirstTile(tester), [ALL_QUOTES.first.name]);
@@ -118,5 +118,29 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('Dein Standort ist gerade nur auf 2.000 m genau.'), findsOneWidget);
+  });
+
+  testWidgets('should continue after a temporary failure', (tester) async {
+    await start(tester, LocationAccess.granted);
+    source.moveTo(50.96149, 6.97828);
+    source.controller.addError(Exception('no reception'));
+    await tester.pump();
+    await tester.pump();
+    expect(textsOfFirstTile(tester), contains('Sibirischer Tiger'));
+
+    source.moveTo(50.95861, 6.97481);
+    await tester.pump();
+    await tester.pump();
+    expect(textsOfFirstTile(tester), contains('Erdmännchen'));
+  });
+
+  testWidgets('should not offer settings where there are none', (tester) async {
+    source = FakeLocationSource(LocationAccess.deniedForever)..hasSettings = false;
+    locationTracker = LocationTracker(source);
+    await tester.pumpWidget(app);
+    await tester.pump();
+
+    expect(find.text('Dein Browser gibt den Standort hier nicht frei.'), findsOneWidget);
+    expect(find.byType(TextButton), findsNothing);
   });
 }

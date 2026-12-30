@@ -49,5 +49,8 @@ class SimulatedLocationSource implements LocationSource {
   }
 
   @override
+  bool get hasSettings => false;
+
+  @override
   Future<void> openSettings(LocationAccess access) async {}
 }

@@ -3,7 +3,6 @@
 
 Artifact pages can't load anything from other hosts and are not served from "/". So the fallback fonts are bundled and
 index.html has no <base>. Files that are not needed at runtime are left out.
-They can't use the location either, so a walk through the zoo is simulated.
 
 Usage: python3 tool/build_web_artifact.py <output directory>
 """
@@ -35,8 +34,7 @@ def main():
     if out.exists() and any(out.iterdir()):
         sys.exit(f'{out} is not empty')
 
-    build_command = ['flutter', 'build', 'web', '--release', '--no-web-resources-cdn', '--no-wasm-dry-run',
-                     '--dart-define=SIMULATE_LOCATION=true']
+    build_command = ['flutter', 'build', 'web', '--release', '--no-web-resources-cdn', '--no-wasm-dry-run']
     subprocess.run(build_command, cwd=ROOT, check=True)
 
     build = ROOT / 'build' / 'web'

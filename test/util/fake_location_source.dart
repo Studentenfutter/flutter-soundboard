@@ -9,6 +9,9 @@ class FakeLocationSource implements LocationSource {
   final List<LocationAccess> openedSettings = [];
   final StreamController<UserPosition> controller = StreamController.broadcast();
 
+  @override
+  bool hasSettings = true;
+
   FakeLocationSource(this.result);
 
   bool get isUsed => controller.hasListener;
