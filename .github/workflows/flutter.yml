@@ -29,7 +29,9 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 29
-          script: flutter test integration_test
+          # Flutter does not support the action's default, x86
+          arch: x86_64
+          script: flutter test integration_test -d emulator-5554
 
   build:
     runs-on: ubuntu-latest
