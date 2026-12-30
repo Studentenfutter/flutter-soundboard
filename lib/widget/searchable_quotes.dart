@@ -20,7 +20,7 @@ Bildquelle: pixabay.com (Public Domain)
 Soundquellen: Tierstimmenarchiv - Museum für Naturkunde Berlin (CC BY-NC-SA und CC BY-SA)
 Lautarten der Orang-Utans nach: orangutan.de
 
-Letztes Update: 30.12.2026 | Version: 3.2.0 | Entwickler: Florian Feix''';
+Letztes Update: 30.12.2026 | Version: 3.3.0 | Entwickler: Florian Feix''';
 
 class SearchableQuotes extends StatefulWidget {
   final List<Quote> allQuotes;

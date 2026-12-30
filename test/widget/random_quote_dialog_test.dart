@@ -93,15 +93,16 @@ void main() {
   });
 
   testWidgets('should cope with only one animal', (tester) async {
-    await open(tester, [ALL_QUOTES.first]);
-    expect(playedQuote(), ALL_QUOTES.first);
+    final quote = ALL_QUOTES.firstWhere((q) => q.variants.isEmpty);
+    await open(tester, [quote]);
+    expect(playedQuote(), quote);
 
     await tester.tap(find.text('Auflösen'));
     await tester.pump();
     await tester.tap(find.text('Nächstes Tier'));
     await tester.pump();
 
-    expect(playedQuote(), ALL_QUOTES.first);
+    expect(playedQuote(), quote);
   });
 
   testWidgets('should play, replay and reveal the same variant', (tester) async {

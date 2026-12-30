@@ -45,7 +45,7 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
   });
 
-  testWidgets('should offer a menu to choose and share the variants', (tester) async {
+  testWidgets('should offer a menu to choose between the variants', (tester) async {
     await show(tester, ORANG_UTAN);
     expect(find.byIcon(Icons.queue_music), findsOneWidget);
 
@@ -53,20 +53,18 @@ void main() {
     await tester.pumpAndSettle();
     verifyNever(player.play(any));
 
+    expect(find.byIcon(Icons.share), findsNothing);
+
     for (final variant in ORANG_UTAN.variants) {
       await tester.ensureVisible(find.text(variant.name));
       await tester.pumpAndSettle();
       await tester.tap(find.text(variant.name));
       await tester.pumpAndSettle();
       expect(playedFile(), '${variant.filename}.mp3');
-
-      await tester.tap(find.byTooltip('${variant.name} teilen'));
-      await tester.pumpAndSettle();
-      verify(sharer.shareFile(variant.name, '${variant.filename}.mp3', any, 'audio/mpeg'));
     }
   });
 
-  testWidgets('long press should open the menu too, as there is no single file to share', (tester) async {
+  testWidgets('long press should open the menu too, as there is no single sound to share', (tester) async {
     await show(tester, ORANG_UTAN);
     await tester.longPress(find.byType(QuoteButton));
     await tester.pumpAndSettle();
