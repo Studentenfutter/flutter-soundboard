@@ -19,6 +19,13 @@ final testQuotes = [quoteOne, quoteTwo];
 
 App _app(List<Quote> quotes) => App(allQuotes: quotes, affen: quotes, clemenshof: quotes, katzen: quotes, quiz: quotes);
 
+/// Loading the first sound can take a while on a slow device
+Future<void> _waitForState(WidgetTester tester, App app, PlayerState state) async {
+  for (var i = 0; i < 100 && app.getAudioPlayerState() != state; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -57,12 +64,12 @@ void main() {
     expect(app.getAudioPlayerState(), PlayerState.stopped);
 
     await tester.tap(find.text(quoteOne.name));
-    await tester.pump(const Duration(milliseconds: 500));
+    await _waitForState(tester, app, PlayerState.playing);
 
     expect(app.getAudioPlayerState(), PlayerState.playing);
 
     await tester.tap(find.byTooltip('Sound anhalten'));
-    await tester.pump(const Duration(milliseconds: 500));
+    await _waitForState(tester, app, PlayerState.stopped);
 
     expect(app.getAudioPlayerState(), PlayerState.stopped);
   });
