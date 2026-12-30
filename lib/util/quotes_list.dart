@@ -3,6 +3,34 @@ import 'quote_source.dart';
 
 // Soundfile, Buttontext, Referenz, Imagename
 
+// Lautarten nach https://www.orangutan.de/aktuelles/wie-sprechen-orang-utans-miteinander/
+// Nur Lautarten, denen eine Aufnahme sicher zugeordnet werden kann (Quellen: siehe README)
+const Quote ORANG_UTAN = Quote.withVariants('Orang-Utan', SRC_QUIZ, 'Orang Utan Affe', 'Orang_Utan', [
+  Quote.variant(
+    'Orang_Utan_Long_Call',
+    'Long Call',
+    SRC_QUIZ,
+    'Orang_Utan',
+    'Kilometerweit hörbarer Ruf erwachsener Männchen. Er steckt das Revier ab, lockt Weibchen an und hält '
+        'Konkurrenten fern.',
+  ),
+  Quote.variant(
+    'Orang_Utan_Schreien',
+    'Schreien und Weinen',
+    SRC_QUIZ,
+    'Orang_Utan',
+    'Fast nur von Jungtieren zu hören. Es bedeutet, dass das Baby Hunger hat, beunruhigt ist oder sich fürchtet.',
+  ),
+  Quote.variant(
+    'Orang_Utan_Grollen',
+    'Grollen',
+    SRC_QUIZ,
+    'Orang_Utan',
+    'Leises, tiefes Knattern wie von einem startenden Motor, nur aus der Nähe zu hören. Männchen beginnen damit oft '
+        'ihren Long Call.',
+  ),
+]);
+
 const List<Quote> ALL_QUOTES = [
   Quote('17_Weisshandgibbon', 'Weisshandgibbon', SRC_QUIZ, 'gibbon', 'Weisshandgibbon'),
   Quote('8_Gorilla', 'Gorilla (Brusttrommeln)', SRC_QUIZ, 'Gorilla', 'Gorilla'),
@@ -12,7 +40,7 @@ const List<Quote> ALL_QUOTES = [
   Quote('12_Loewenaeffchen', 'Löwenäffchen', SRC_QUIZ, 'affe', 'loewenaeffchen'),
   Quote('roter_vari', 'Roter Vari', SRC_QUIZ, 'Vari', 'roter_vari'),
   Quote('14_Schwarzweisser_Vari', 'Schwarzweisser Vari', SRC_QUIZ, 'Vari', 'Schwarzweisser_Vari'),
-  Quote('Orang_Utan', 'Orang Utan ♂', SRC_QUIZ, 'Orang', 'Orang_Utan'),
+  ORANG_UTAN,
   Quote('Haushuhn_Hahn', 'Hahn', SRC_QUIZ, 'Hahn', 'Hahn'),
   Quote('Haushuhn_Henne', 'Henne', SRC_QUIZ, 'Henne', 'Henne'),
   Quote('Hausziege', 'Hausziege', SRC_QUIZ, 'Ziege', 'Ziege'),
@@ -32,6 +60,7 @@ const List<Quote> ALL_QUOTES = [
   Quote('9_Humboldtpinguin', 'Humboldtpinguin', SRC_QUIZ, 'pinguin', 'Humboldtpinguin'),
   Quote('13_Nashorn', 'Nashorn', SRC_QUIZ, '13_Nashorn', 'Nashorn'),
   Quote('16_Uhu', 'Uhu', SRC_QUIZ, 'Uhu', 'Uhu'),
+  Quote('Erdmaennchen', 'Erdmännchen', SRC_QUIZ, 'Erdmännchen Surikate', 'Erdmaennchen'),
 ];
 
 const List<Quote> AFFEN = [
@@ -43,7 +72,7 @@ const List<Quote> AFFEN = [
   Quote('12_Loewenaeffchen', 'Löwenäffchen', SRC_QUIZ, 'affe', 'loewenaeffchen'),
   Quote('roter_vari', 'Roter Vari', SRC_QUIZ, 'Vari', 'roter_vari'),
   Quote('14_Schwarzweisser_Vari', 'Schwarzweisser Vari', SRC_QUIZ, 'Vari', 'Schwarzweisser_Vari'),
-  Quote('Orang_Utan', 'Orang Utan ♂', SRC_QUIZ, 'Orang', 'Orang_Utan'),
+  ORANG_UTAN,
 ];
 
 const List<Quote> CLEMENSHOF = [

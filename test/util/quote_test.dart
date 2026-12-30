@@ -47,6 +47,17 @@ void main() {
     });
   });
 
+  test('variants should be searchable, and played instead of the quote itself', () {
+    const variant = Quote.variant('variant_file', 'Long Call', sourceA, 'image', 'description');
+    const quote = Quote.withVariants('Some Text', sourceA, '', 'image', [variant]);
+    const plainQuote = Quote('file_name', 'Some Text', sourceA, '');
+
+    expect(quote.containsSearchTerm('long call'), true);
+    expect(quote.containsSearchTerm('other text'), false);
+    expect(quote.playable, [variant]);
+    expect(plainQuote.playable, [plainQuote]);
+  });
+
   group('getImage', () {
     test('should return its own image path if one is specified', () {
       const quote = Quote('file_name', 'Some text', sourceA, 'some search terms', 'my_custom_image');

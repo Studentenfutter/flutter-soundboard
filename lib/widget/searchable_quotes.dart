@@ -10,14 +10,17 @@ Die App enthält alle Tierstimmen, die in unterschiedlichen Programmen eingesetz
 
 Ein kurzes tippen auf den Button spielt die jeweilige Tierstimme ab. In der oberen Leiste kann nach Tieren gesucht werden, indem du auf die Lupe drückst.
 
+Bei Tieren mit Listen-Symbol kannst du zwischen mehreren Lautarten wählen.
+
 Der Zufalls-Button spielt eine zufällige Tierstimme ab. Mit „Auflösen“ erfährst du, welches Tier es war.
 
 Für Fragen, Fehler, Vorschläge oder falls du die App auf deinem eigenen Android-Telefon installieren möchtest melde dich bitte bei Florian Feix.
 
 Bildquelle: pixabay.com (Public Domain)
-Soundquellen: Tierstimmenarchiv - Museum für Naturkunde Berlin (CC BY-NC-SA 4.0)
+Soundquellen: Tierstimmenarchiv - Museum für Naturkunde Berlin (CC BY-NC-SA und CC BY-SA)
+Lautarten der Orang-Utans nach: orangutan.de
 
-Letztes Update: 30.12.2026 | Version: 3.1.0 | Entwickler: Florian Feix''';
+Letztes Update: 30.12.2026 | Version: 3.2.0 | Entwickler: Florian Feix''';
 
 class SearchableQuotes extends StatefulWidget {
   final List<Quote> allQuotes;
