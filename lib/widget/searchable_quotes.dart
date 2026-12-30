@@ -1,138 +1,126 @@
-import 'package:dart_random_choice/dart_random_choice.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pocket_scat/util/globals.dart';
 import 'package:pocket_scat/util/quote.dart';
-import 'package:pocket_scat/util/quote_source.dart';
 
 import 'quote_button.dart';
+import 'random_quote_dialog.dart';
+
+const _INFO_TEXT = '''
+Die App enthält alle Tierstimmen, die in unterschiedlichen Programmen eingesetzt werden. In der unteren Leiste kann das Programm ausgewählt werden.
+
+Ein kurzes tippen auf den Button spielt die jeweilige Tierstimme ab. In der oberen Leiste kann nach Tieren gesucht werden, indem du auf die Lupe drückst.
+
+Der Zufalls-Button spielt eine zufällige Tierstimme ab. Mit „Auflösen“ erfährst du, welches Tier es war.
+
+Für Fragen, Fehler, Vorschläge oder falls du die App auf deinem eigenen Android-Telefon installieren möchtest melde dich bitte bei Florian Feix.
+
+Bildquelle: pixabay.com (Public Domain)
+Soundquellen: Tierstimmenarchiv - Museum für Naturkunde Berlin (CC BY-NC-SA 4.0)
+
+Letztes Update: 30.12.2026 | Version: 3.1.0 | Entwickler: Florian Feix''';
 
 class SearchableQuotes extends StatefulWidget {
-  final List<Quote> _allQuotes;
+  final List<Quote> allQuotes;
 
-  const SearchableQuotes(this._allQuotes);
+  const SearchableQuotes(this.allQuotes, {super.key});
 
   @override
-  SearchableQuotesState createState() => SearchableQuotesState(_allQuotes);
+  State<SearchableQuotes> createState() => _SearchableQuotesState();
 }
 
-class SearchableQuotesState extends State<SearchableQuotes> {
+class _SearchableQuotesState extends State<SearchableQuotes> {
   final TextEditingController _filter = TextEditingController();
-  final List<Quote> _allQuotes;
+  final FocusNode _searchFocus = FocusNode();
 
-  List<Quote> _filteredQuotes = [];
   bool _searching = false;
 
-  SearchableQuotesState(this._allQuotes) {
-    _filteredQuotes = _allQuotes;
-    _filter.addListener(_searchChanged);
+  List<Quote> get _filteredQuotes => widget.allQuotes.where((q) => q.containsSearchTerm(_filter.text)).toList();
+
+  @override
+  void dispose() {
+    _filter.dispose();
+    _searchFocus.dispose();
+    super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final quotes = _filteredQuotes;
+
+    return Scaffold(
       appBar: AppBar(
-        title: _buildAppBar(),
+        title: _buildTitle(quotes.length),
         leading: IconButton(
-            icon: Icon(_searching ? Icons.close : Icons.search),
-            onPressed: _searchPressed),
-        // Other Icons here
+          icon: Icon(_searching ? Icons.close : Icons.search, semanticLabel: _searching ? 'Suche abbrechen' : 'Suchen'),
+          onPressed: _searchPressed,
+        ),
         actions: [
-          // TODO: Implement DarkMode - requires a migration to the new API
-          //  IconButton(
-          //    onPressed: () {},
-          //    icon: const Icon(Icons.sunny),
-          //    tooltip: 'Dark Mode',
-          //    padding: EdgeInsets.only(right: 40.0),
-          //  ),
           IconButton(
-              tooltip: 'Zufällige Tierstimme',
-              onPressed: _randomPressed,
-              icon: const Icon(Icons.shuffle),
-              padding: const EdgeInsets.only(right: 30.0)),
-          IconButton(
-            onPressed: () => showDialog<String>(
-              context: context,
-              builder: (BuildContext context) => AlertDialog(
-                scrollable: true,
-                title: const Text('Kölner Zoo Soundboard - Erklärung'),
-                content: const Text('Die App enthält alle Tierstimmen, die in unterschiedlichen Programmen eingesetzt werden. In der unteren Leiste kann das Programm ausgewählt werden.' +
-                    '\n\n' +
-                    'Ein kurzes tippen auf den Button spielt die jeweilige Tierstimme ab. In der oberen Leiste kann nach Tieren gesucht werden, indem du auf die Lupe drückst.' +
-                    '\n\n' +
-                    'Für Fragen, Fehler, Vorschläge oder falls du die App auf deinem eigenen Android-Telefon installieren möchtest melde dich bitte bei Florian Feix.' +
-                    '\n\n' +
-                    'Bildquelle: pixabay.com (Public Domain)' +
-                    '\n' +
-                    'Soundquellen: Tierstimmenarchiv - Museum für Naturkunde Berlin (CC BY-NC-SA 4.0)' +
-                    '\n\n' +
-                    'Letztes Update: 12.06.2022 | Version: 1.0.1 | Entwickler: Florian Feix'),
-                actions: <Widget>[
-                  TextButton(
-                    onPressed: () => Navigator.pop(context, 'OK'),
-                    child: const Text('Schließen'),
-                  ),
-                ],
-              ),
-            ),
-            icon: const Icon(Icons.info_outline),
-            tooltip: 'Info',
-            padding: EdgeInsets.only(right: 40.0),
+            tooltip: 'Zufällige Tierstimme',
+            onPressed: quotes.isEmpty ? null : () => _randomPressed(quotes),
+            icon: const Icon(Icons.shuffle),
           ),
+          IconButton(tooltip: 'Info', onPressed: _infoPressed, icon: const Icon(Icons.info_outline)),
         ],
       ),
       body: GridView.count(
-          crossAxisCount: _computeColumnCount(context),
-          childAspectRatio: 1,
-          padding: const EdgeInsets.all(0),
-          children: _filteredQuotes.map((q) => QuoteButton(q)).toList()),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Sound anhalten',
-        onPressed: _stopSound,
-        child: const Icon(Icons.pause),
+        crossAxisCount: _computeColumnCount(context),
+        childAspectRatio: 1,
+        padding: EdgeInsets.zero,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        children: quotes.map(QuoteButton.new).toList(),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat);
-
-  Widget _buildAppBar() {
-    if (_searching) {
-      return TextField(
-          controller: _filter,
-          decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.search, color: Colors.white),
-            hintText: 'Suchen...',
-            suffixText: '${_filteredQuotes.length}',
-          ),
-          autofocus: true,
-          style: const TextStyle(color: Colors.white));
-    } else {
-      return const Text('Kölner Zoo - Tierstimmen');
-    }
+      floatingActionButton: const FloatingActionButton(
+        tooltip: 'Sound anhalten',
+        onPressed: stopPlayback,
+        child: Icon(Icons.pause),
+      ),
+    );
   }
 
-  int _computeColumnCount(BuildContext context) =>
-      MediaQuery.of(context).size.width ~/ 150;
+  Widget _buildTitle(int resultCount) {
+    if (!_searching) return const Text(APP_NAME);
 
-  void _searchChanged() {
-    setState(() {
-      _filteredQuotes =
-          _allQuotes.where((q) => q.containsSearchTerm(_filter.text)).toList();
-    });
+    return TextField(
+      controller: _filter,
+      focusNode: _searchFocus,
+      onChanged: (_) => setState(() {}),
+      cursorColor: Colors.white,
+      decoration: InputDecoration(
+        hintText: 'Suchen...',
+        hintStyle: const TextStyle(color: Colors.white70),
+        suffixText: '$resultCount',
+        suffixStyle: const TextStyle(color: Colors.white70),
+        border: InputBorder.none,
+      ),
+      style: const TextStyle(color: Colors.white),
+    );
   }
+
+  int _computeColumnCount(BuildContext context) => (MediaQuery.sizeOf(context).width ~/ 150).clamp(1, 100);
 
   void _searchPressed() {
     setState(() {
       _searching = !_searching;
-      if (!_searching) {
+      if (_searching) {
+        _searchFocus.requestFocus();
+      } else {
         _filter.clear();
-        _filteredQuotes = _allQuotes;
+        _searchFocus.unfocus();
       }
     });
   }
 
-  Future _randomPressed() async {
-    final element = randomChoice<Quote>(_filteredQuotes);
-    await element.play();
-  }
+  Future<void> _randomPressed(List<Quote> quotes) =>
+      showDialog<void>(context: context, builder: (_) => RandomQuoteDialog(quotes));
 
-  Future _stopSound() async {
-    final element = randomChoice<Quote>(_filteredQuotes);
-    await element.stop();
-  }
+  Future<void> _infoPressed() => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      scrollable: true,
+      title: const Text('Kölner Zoo Soundboard - Erklärung'),
+      content: const Text(_INFO_TEXT),
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Schließen'))],
+    ),
+  );
 }

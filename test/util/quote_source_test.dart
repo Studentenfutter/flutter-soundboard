@@ -4,7 +4,7 @@ import 'package:pocket_scat/util/quote_source.dart';
 
 void main() {
   test('should search on name', () {
-    const source = QuoteSource('Some Show', QuoteCategory.KIDS_TV, 'foo');
+    const source = QuoteSource('Some Show', QuoteCategory.QUIZ, 'foo');
     expect(source.containsSearchTerm('some show'), true);
     expect(source.containsSearchTerm('sOmE sHoW'), true);
     expect(source.containsSearchTerm('SHOW'), true);
@@ -12,15 +12,15 @@ void main() {
   });
 
   test('should search on search terms', () {
-    const source = QuoteSource('Some Show', QuoteCategory.KIDS_TV, 'foo', 'other search terms');
+    const source = QuoteSource('Some Show', QuoteCategory.QUIZ, 'foo', 'other search terms');
     expect(source.containsSearchTerm('some show'), true);
     expect(source.containsSearchTerm('Other SEARCH'), true);
   });
 
   test('should be searchable by quote category', () {
-    const source = QuoteSource('Some Show', QuoteCategory.SITCOM, '');
-    expect(source.containsSearchTerm('sitcom'), true);
-    expect(source.containsSearchTerm('SiTcOm'), true);
+    const source = QuoteSource('Some Show', QuoteCategory.QUIZ, '');
+    expect(source.containsSearchTerm('quiz'), true);
+    expect(source.containsSearchTerm('QuIz'), true);
     expect(source.containsSearchTerm('kids tv'), false);
   });
 }
