@@ -11,6 +11,7 @@ const List<Quote> ALL_QUOTES = [
   Quote('Bonobo', 'Bonobo', SRC_QUIZ, 'affe', 'Bonobo'),
   Quote('12_Loewenaeffchen', 'Löwenäffchen', SRC_QUIZ, 'affe', 'loewenaeffchen'),
   Quote('roter_vari', 'Roter Vari', SRC_QUIZ, 'Vari', 'roter_vari'),
+  Quote('14_Schwarzweisser_Vari', 'Schwarzweisser Vari', SRC_QUIZ, 'Vari', 'Schwarzweisser_Vari'),
   Quote('Orang_Utan', 'Orang Utan ♂', SRC_QUIZ, 'Orang', 'Orang_Utan'),
   Quote('Haushuhn_Hahn', 'Hahn', SRC_QUIZ, 'Hahn', 'Hahn'),
   Quote('Haushuhn_Henne', 'Henne', SRC_QUIZ, 'Henne', 'Henne'),
@@ -41,6 +42,7 @@ const List<Quote> AFFEN = [
   Quote('Bonobo', 'Bonobo', SRC_QUIZ, 'affe', 'Bonobo'),
   Quote('12_Loewenaeffchen', 'Löwenäffchen', SRC_QUIZ, 'affe', 'loewenaeffchen'),
   Quote('roter_vari', 'Roter Vari', SRC_QUIZ, 'Vari', 'roter_vari'),
+  Quote('14_Schwarzweisser_Vari', 'Schwarzweisser Vari', SRC_QUIZ, 'Vari', 'Schwarzweisser_Vari'),
   Quote('Orang_Utan', 'Orang Utan ♂', SRC_QUIZ, 'Orang', 'Orang_Utan'),
 ];
 
@@ -57,7 +59,6 @@ const List<Quote> CLEMENSHOF = [
 
 const List<Quote> KATZEN = [
   Quote('6_Gepard_Maennchen', 'Gepard ♂', SRC_QUIZ, 'Gepard', 'Gepard'),
-  Quote('12_Loewenaeffchen', 'Löwenäffchen', SRC_QUIZ, 'affe', 'loewenaeffchen'),
   Quote('15_Tiger_Sibirischer', 'Sibirischer Tiger', SRC_QUIZ, 'Tiger', 'Tiger_Sibirischer'),
   Quote('10_Indischer_Loewe', 'Indischer Löwe ♂', SRC_QUIZ, 'Löwe', 'Indischer_Loewe'),
   Quote('11_Leopard_Persischer', 'Persischer Leopard', SRC_QUIZ, 'Leopard', 'Leopard_Persischer'),
