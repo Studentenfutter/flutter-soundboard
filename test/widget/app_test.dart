@@ -1,42 +1,143 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pocket_scat/util/quote.dart';
-import 'package:pocket_scat/util/quote_source.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mockito/mockito.dart';
+import 'package:pocket_scat/util/globals.dart';
+import 'package:pocket_scat/util/quotes_list.dart';
 import 'package:pocket_scat/widget/app.dart';
+import 'package:pocket_scat/widget/quote_button.dart';
+import 'package:pocket_scat/widget/random_quote_dialog.dart';
 
-const PIECE_OF_YOUR_BRAIN = Quote(
-    'fawlty_piece_of_your_brain', 'Piece of your brain', SRC_FAWLTY_TOWERS, 'Is this a piece of your brain Basil');
-const ERRONEOUS_DISH =
-    Quote('fawlty_erroneous_dish', 'Erroneous dish', SRC_FAWLTY_TOWERS, 'I have been given an erroneous dish');
-const VERY_NICE_BRIAN = Quote('bean_very_nice_brian', 'Very nice Brian', SRC_BEAN, 'very nice brian');
-const BAD_MISS = Quote('mitchell_bad_miss_1', 'Bad Miss 1', SRC_MITCHELL_AND_WEBB, 'Oh and thats a bad miss');
+import '../util/quote_test.mocks.dart';
 
-const TEST_QUOTES = [PIECE_OF_YOUR_BRAIN, ERRONEOUS_DISH, VERY_NICE_BRIAN, BAD_MISS];
+final quoteA = ALL_QUOTES[0];
+final quoteB = ALL_QUOTES[1];
+
+const app = App(allQuotes: ALL_QUOTES, affen: AFFEN, clemenshof: CLEMENSHOF, katzen: KATZEN, quiz: QUIZ);
 
 void main() {
-  testWidgets('Should search quotes, and clear the search when cancelled', (WidgetTester tester) async {
-    await tester.pumpWidget(const App(TEST_QUOTES));
+  late MockAudioPlayer player;
 
-    expect(find.text('Erroneous dish'), findsOneWidget);
-    expect(find.text('Piece of your brain'), findsOneWidget);
+  setUp(() {
+    player = MockAudioPlayer();
+    audioPlayer = player;
+  });
 
-    // Tap the search icon and enter text
+  Finder button(String name) => find.widgetWithText(QuoteButton, name);
+
+  testWidgets('Should show the animals on the very first frame, without a splash screen', (tester) async {
+    await tester.pumpWidget(app);
+
+    expect(button(quoteA.name), findsOneWidget);
+    expect(find.text(APP_NAME), findsOneWidget);
+  });
+
+  testWidgets('Each tab should show its own list', (tester) async {
+    // Large enough for every list to be built completely
+    tester.view.physicalSize = const Size(1600, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app);
+
+    const tabs = {'Alles': ALL_QUOTES, 'Affen': AFFEN, 'Clemenshof': CLEMENSHOF, 'Katzen': KATZEN, 'Quiz': QUIZ};
+    for (final MapEntry(key: tab, value: quotes) in tabs.entries) {
+      await tester.tap(find.widgetWithText(Tab, tab));
+      await tester.pumpAndSettle();
+
+      final shown = tester
+          .widgetList<Text>(find.descendant(of: find.byType(QuoteButton), matching: find.byType(Text)))
+          .map((t) => t.data);
+      expect(shown, quotes.map((q) => q.name), reason: tab);
+    }
+  });
+
+  testWidgets('Should search quotes, and clear the search when cancelled', (tester) async {
+    await tester.pumpWidget(app);
+
     await tester.tap(find.byIcon(Icons.search));
     await tester.pump();
-
-    await tester.enterText(find.byType(TextField), 'piece');
+    await tester.enterText(find.byType(TextField), quoteB.name.substring(2));
     await tester.pump();
 
-    // Verify that our search has been applied
-    expect(find.text('Erroneous dish'), findsNothing);
-    expect(find.text('Piece of your brain'), findsOneWidget);
+    expect(button(quoteA.name), findsNothing);
+    expect(button(quoteB.name), findsOneWidget);
 
-    // Close the search
     await tester.tap(find.byIcon(Icons.close));
     await tester.pump();
 
-    // Search should be cancelled
-    expect(find.text('Erroneous dish'), findsOneWidget);
-    expect(find.text('Piece of your brain'), findsOneWidget);
+    expect(button(quoteA.name), findsOneWidget);
+    expect(button(quoteB.name), findsOneWidget);
+  });
+
+  testWidgets('Should be able to search using keyboard only', (tester) async {
+    await tester.pumpWidget(app);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    expect(Focus.of(tester.element(find.byIcon(Icons.search))).hasFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(find.byIcon(Icons.close), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    tester.testTextInput.enterText(quoteB.name.substring(2));
+    await tester.pump();
+    expect(button(quoteA.name), findsNothing);
+    expect(button(quoteB.name), findsOneWidget);
+  });
+
+  testWidgets('Random button should only pick from the search results', (tester) async {
+    await tester.pumpWidget(app);
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'Uhu');
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Zufällige Tierstimme'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Auflösen'));
+    await tester.pump();
+
+    expect(find.descendant(of: find.byType(RandomQuoteDialog), matching: find.text('Uhu')), findsOneWidget);
+  });
+
+  testWidgets('Random button should be disabled without search results', (tester) async {
+    await tester.pumpWidget(app);
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'gibt es nicht');
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Zufällige Tierstimme'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(RandomQuoteDialog), findsNothing);
+    verifyNever(player.play(any));
+  });
+
+  testWidgets('Pause button should stop the sound', (tester) async {
+    await tester.pumpWidget(app);
+    await tester.tap(find.byTooltip('Sound anhalten'));
+    verify(player.stop());
+  });
+
+  testWidgets('Should lay out without overflow on a small phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app);
+
+    await tester.tap(find.byTooltip('Info'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Schließen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Zufällige Tierstimme'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Auflösen'));
+    await tester.tap(find.text('Auflösen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Auflösung'), findsOneWidget);
   });
 }

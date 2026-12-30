@@ -31,10 +31,16 @@
 /build/
 
 # Web related
-lib/generated_plugin_registrant.dart
 
 # Exceptions to above rules.
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 
 # Local Netlify folder
 .netlify
+
+# Flutter tool output
+.build/
+.swiftpm/
+**/ios/Flutter/.last_build_id
+/coverage/
+.widget_preview/
