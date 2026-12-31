@@ -41,7 +41,7 @@ The workflow `.github/workflows/pages.yml` publishes the web version of `master`
 
 ## Distances
 
-The first tab shows the closest animals first. `lib/util/enclosures.dart` contains the outlines of the enclosures from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) and maps the animals to them. Every new animal needs an entry there.
+The closest animals are shown first, unless the user switches to alphabetical order. `lib/util/enclosures.dart` contains the outlines of the enclosures from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) and maps the animals to them. Every new animal needs an entry there.
 
 To try this without being at the zoo, simulate a walk through it:
 

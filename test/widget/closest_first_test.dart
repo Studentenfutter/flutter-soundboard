@@ -44,7 +44,7 @@ void main() {
     expect(textsOfFirstTile(tester), unorderedEquals(['0 m', 'Sibirischer Tiger']));
   });
 
-  testWidgets('should only use the location while the first tab is visible', (tester) async {
+  testWidgets('should keep using the location on every tab, but not in the background', (tester) async {
     await start(tester, LocationAccess.granted);
     source.moveTo(50.96149, 6.97828);
     await tester.pump();
@@ -53,14 +53,19 @@ void main() {
 
     await tester.tap(find.widgetWithText(Tab, 'Katzen'));
     await tester.pumpAndSettle();
-    expect(source.isUsed, isFalse);
-    expect(find.text('0 m'), findsNothing);
-    expect(textsOfFirstTile(tester), [KATZEN.first.name]);
+    expect(source.isUsed, isTrue);
+    expect(textsOfFirstTile(tester), unorderedEquals(['0 m', 'Sibirischer Tiger']));
+
+    source.moveTo(50.95959, 6.97492);
+    await tester.pump();
+    await tester.pump();
+    expect(textsOfFirstTile(tester), unorderedEquals(['0 m', 'Gepard ♂']));
 
     await tester.tap(find.widgetWithText(Tab, 'Alles'));
     await tester.pumpAndSettle();
     expect(source.isUsed, isTrue);
-    expect(textsOfFirstTile(tester), contains('Sibirischer Tiger'));
+    expect(textsOfFirstTile(tester), contains('Gepard ♂'));
+    expect(source.asked, hasLength(1));
 
     for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
       tester.binding.handleAppLifecycleStateChanged(state);
@@ -80,9 +85,14 @@ void main() {
     await start(tester, LocationAccess.denied);
     expect(textsOfFirstTile(tester), [ALL_QUOTES.first.name]);
 
-    await tester.tap(find.widgetWithText(Tab, 'Katzen'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(Tab, 'Alles'));
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
     await tester.pumpAndSettle();
     expect(source.asked, [true, false]);
 
@@ -142,5 +152,55 @@ void main() {
 
     expect(find.text('Auf dieser Seite ist der Standort nicht freigegeben.'), findsOneWidget);
     expect(find.byType(TextButton), findsNothing);
+  });
+
+  testWidgets('should sort alphabetically on every tab after a click, and by distance after another one', (
+    tester,
+  ) async {
+    // Large enough for every list to be built completely
+    tester.view.physicalSize = const Size(1600, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await start(tester, LocationAccess.granted);
+    source.moveTo(50.96149, 6.97828);
+    await tester.pump();
+    await tester.pump();
+
+    const firstByTab = {
+      'Alles': ['Bonobo', 'Brüllaffe', 'Dolchstichtaube', 'Erdmännchen'],
+      'Affen': ['Bonobo', 'Brüllaffe', 'Gorilla', 'Löwenäffchen'],
+      'Clemenshof': ['Hahn', 'Hausschwein', 'Hausziege', 'Henne'],
+      'Katzen': ['Gepard ♂', 'Indischer Löwe ♂', 'Persischer Leopard', 'Sibirischer Tiger'],
+      'Quiz': ['Brüllaffe', 'Dolchstichtaube', 'Flusspferd', 'Geierperlhuhn'],
+    };
+    List<String?> names() => tester
+        .widgetList<Text>(find.descendant(of: find.byType(QuoteButton), matching: find.byType(Text)))
+        .map((t) => t.data)
+        .where((t) => !t!.endsWith(' m'))
+        .toList();
+
+    await tester.tap(find.byTooltip('Alphabetisch sortieren'));
+    await tester.pump();
+    for (final MapEntry(key: tab, value: first) in firstByTab.entries) {
+      await tester.tap(find.widgetWithText(Tab, tab));
+      await tester.pumpAndSettle();
+      expect(names().take(4), first, reason: tab);
+    }
+    // The distances are still useful
+    expect(find.textContaining(' m'), findsWidgets);
+
+    await tester.tap(find.widgetWithText(Tab, 'Katzen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Nach Nähe sortieren'));
+    await tester.pump();
+    expect(names().first, 'Sibirischer Tiger');
+  });
+
+  testWidgets('should not ask for the location while sorted alphabetically', (tester) async {
+    await start(tester, LocationAccess.denied);
+    expect(find.text('Erlauben'), findsOneWidget);
+    await tester.tap(find.byTooltip('Alphabetisch sortieren'));
+    await tester.pump();
+    expect(find.text('Erlauben'), findsNothing);
   });
 }

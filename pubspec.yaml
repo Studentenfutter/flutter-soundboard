@@ -2,7 +2,7 @@ name: pocket_scat
 description: soundboard app
 publish_to: none
 
-version: 3.4.0+5
+version: 3.5.0+6
 
 environment:
   sdk: ^3.14.0
