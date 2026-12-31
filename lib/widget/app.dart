@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocket_scat/util/globals.dart';
 import 'package:pocket_scat/util/quote.dart';
+import 'package:pocket_scat/util/sort_order.dart';
 
 import 'searchable_quotes.dart';
 
@@ -50,7 +53,7 @@ class App extends StatelessWidget {
   Quote? getQuoteCurrentlyBeingShared() => quoteBeingShared;
 }
 
-class MyTabs extends StatelessWidget {
+class MyTabs extends StatefulWidget {
   final List<Quote> allQuotes;
   final List<Quote> affen;
   final List<Quote> clemenshof;
@@ -65,6 +68,30 @@ class MyTabs extends StatelessWidget {
     required this.katzen,
     required this.quiz,
   });
+
+  @override
+  State<MyTabs> createState() => _MyTabsState();
+}
+
+class _MyTabsState extends State<MyTabs> {
+  SortOrder _order = SortOrder.closestFirst;
+
+  // Don't use the battery for the location while the app isn't visible
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: locationTracker.start, onHide: locationTracker.stop);
+    unawaited(locationTracker.start());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    unawaited(locationTracker.stop());
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
@@ -90,11 +117,8 @@ class MyTabs extends StatelessWidget {
       ),
       body: TabBarView(
         children: [
-          SearchableQuotes(allQuotes),
-          SearchableQuotes(affen),
-          SearchableQuotes(clemenshof),
-          SearchableQuotes(katzen),
-          SearchableQuotes(quiz),
+          for (final quotes in [widget.allQuotes, widget.affen, widget.clemenshof, widget.katzen, widget.quiz])
+            SearchableQuotes(quotes, order: _order, onOrderChanged: (order) => setState(() => _order = order)),
         ],
       ),
     ),

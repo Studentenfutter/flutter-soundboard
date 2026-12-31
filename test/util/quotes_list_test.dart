@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocket_scat/util/enclosures.dart';
 import 'package:pocket_scat/util/quotes_list.dart';
 
 const LISTS = {'Alles': ALL_QUOTES, 'Affen': AFFEN, 'Clemenshof': CLEMENSHOF, 'Katzen': KATZEN, 'Quiz': QUIZ};
@@ -26,6 +27,10 @@ void main() {
         );
       });
     });
+  });
+
+  test('all animals should be mapped to their enclosures', () {
+    expect(ENCLOSURES.keys.toSet(), LISTS.values.expand((q) => q).map((q) => q.name).toSet());
   });
 
   test('all assets should be used by at least one quote', () {

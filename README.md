@@ -35,9 +35,23 @@ To change the app icon, edit the `flutter_launcher_icons` section in `pubspec.ya
 
 Use `Quote.withVariants` to give an animal a menu with several sounds instead of a single one, see `GORILLA` in `lib/util/quotes_list.dart`.
 
+## Web version
+
+The workflow `.github/workflows/pages.yml` publishes the web version of `master` at https://studentenfutter.github.io/flutter-soundboard/. This requires "GitHub Actions" as source in Settings > Pages of the repository.
+
+## Distances
+
+The closest animals are shown first, unless the user switches to alphabetical order. `lib/util/enclosures.dart` contains the outlines of the enclosures from [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) and maps the animals to them. Every new animal needs an entry there.
+
+To try this without being at the zoo, simulate a walk through it:
+
+```bash
+flutter run --dart-define=SIMULATE_LOCATION=true
+```
+
 ## Sound sources
 
-All sounds are from the [Tierstimmenarchiv](https://suche.tierstimmenarchiv.de/) of the Museum für Naturkunde Berlin. The recordings below are identified. They were cut to length, and all but the ones that had been part of the app before (`17_Weisshandgibbon`, `Gorilla_Weibchen`, `Bonobo`, `12_Loewenaeffchen`, `roter_vari`, `Orang_Utan_Schreien`) were also high-pass filtered, adjusted in volume and faded:
+All sounds are from the [Tierstimmenarchiv](https://suche.tierstimmenarchiv.de/) of the Museum für Naturkunde Berlin. The recordings below are identified. They were cut to length, and all but the ones that had been part of the app before (`Gorilla_Weibchen`, `Bonobo`, `12_Loewenaeffchen`, `roter_vari`, `Orang_Utan_Schreien`) were also high-pass filtered, adjusted in volume and faded:
 
 | File | Recording | Recordist | Archive's description | Licence |
 | --- | --- | --- | --- | --- |
@@ -45,9 +59,6 @@ All sounds are from the [Tierstimmenarchiv](https://suche.tierstimmenarchiv.de/)
 | `Orang_Utan_Grollen.mp3` | TSA:Pongo_pygmaeus_S_1274_1_1 | Michael Schröpel | "Adultes Männchen (18 Jahre) [...] im Grollen" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
 | `Orang_Utan_Lippengeraeusche.mp3` | TSA:Pongo_pygmaeus_V_1978_4_1 | Günter Tembrock | "Weibchen: Lippengeräusche von 'Bini'" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
 | `Orang_Utan_Schreien.mp3` | TSA:Pongo_pygmaeus_S_1150_14_1 | Dagmar Altmann | "1-jähriger Orang - Schreien und Wimmern" | [CC BY-NC-SA 3.0 DE](https://creativecommons.org/licenses/by-nc-sa/3.0/de/) |
-| `17_Weisshandgibbon.mp3` | TSA:Hylobates_lar_V_1829_4_1 | Günter Tembrock | "Weibchen [...] und erwachsene Tochter (beide Weibchen rufen synchron (Gesang)" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
-| `Weisshandgibbon_Strophen.mp3` | TSA:Hylobates_lar_S_1343_12_2 | Günter Tembrock | "Männchen: Rufe und Strophen" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
-| `Weisshandgibbon_Duett.mp3` | TSA:Hylobates_lar_V_1935_14_2 | Günter Tembrock | "Paarrufen und Duette" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
 | `Gorilla_Weibchen.mp3` | TSA:Gorilla_gorilla_S_1423_21_1 | Günter Tembrock | "Zwei Weibchen: Laute auf vertraute Person bezogen" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
 | `Gorilla_Kontaktsuche.mp3` | TSA:Gorilla_gorilla_S_1343_3_1 | Günter Tembrock | "Männliches Jungtier (ca. 3 Jahre alt): Laute bei Bestrebung zur Kontaktaufnahme zu vertrauter Person" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
 | `Gorilla_Lachen.mp3` | TSA:Gorilla_gorilla_S_1423_22_1 | Günter Tembrock | "Weibchen: rhythmische Laute 'Lachen' bei Körperkontakt mit vertrauter Person" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
@@ -62,6 +73,22 @@ All sounds are from the [Tierstimmenarchiv](https://suche.tierstimmenarchiv.de/)
 | `Schwarzweisser_Vari_Paarrufe.mp3` | TSA:Varecia_variegata_V_1948_9_2 | Günter Tembrock | "Paar-Rufen" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
 | `Schwarzweisser_Vari_Gruppenrufe.mp3` | TSA:Varecia_variegata_V_1895_16_2 | Günter Tembrock | "Gruppenrufe (6 Tiere)" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
 | `Erdmaennchen.mp3` | TSA:Suricata_suricatta_V_2089_10_1 | Günter Tembrock | "Männchen: Kurzlaute [...]" | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) |
+
+## Signing
+
+Android only installs an update if it is signed with the same key as the installed app. The releases since v3.1.0 are signed with the key whose certificate has this SHA-256 fingerprint:
+
+```
+84:D6:1F:23:71:67:C0:42:BC:FF:9B:17:72:A8:A3:11:DB:6C:D3:EC:AD:14:09:8E:F2:23:7E:3C:4C:D1:9A:C8
+```
+
+The key is not in this repository and must never be committed. To build a release, copy `soundboard-release.jks` and `key.properties` from the backup to `android/`, where git ignores them. Then run `flutter build apk --release`, and compare the fingerprint of the result:
+
+```bash
+"$ANDROID_HOME"/build-tools/<version>/apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk
+```
+
+Without these files the APK is signed with the local debug key and can't update an installed release.
 
 ## Audio normalisation
 

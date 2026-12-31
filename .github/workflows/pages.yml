@@ -1,0 +1,35 @@
+name: Web version
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/flutter-init
+      # Doesn't load anything from other hosts, and works in a subdirectory
+      - run: python3 tool/build_web_artifact.py build/pages
+      - name: Add the licences of the libraries
+        run: cp build/web/assets/NOTICES build/pages/assets/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/pages
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
