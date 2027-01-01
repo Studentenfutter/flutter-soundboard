@@ -37,7 +37,7 @@ Use `Quote.withVariants` to give an animal a menu with several sounds instead of
 
 ## Web version
 
-The workflow `.github/workflows/pages.yml` publishes the web version of `master` at https://studentenfutter.github.io/flutter-soundboard/. This requires "GitHub Actions" as source in Settings > Pages of the repository.
+The workflow `.github/workflows/pages.yml` publishes the web version of `master` at https://tldfr.de/flutter-soundboard/. The address on github.io redirects there. Browsers only provide the location over HTTPS. This requires "GitHub Actions" as source in Settings > Pages of the repository.
 
 ## Distances
 
